@@ -1,0 +1,37 @@
+name: SpeedyDL 2.0.5
+on:
+  push:
+    branches: [publish-2.0.5]
+permissions:
+  contents: write
+concurrency: publish-2.0.5
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify Windows installer and update metadata
+        run: |
+          set -euo pipefail
+          for part in 305838712e31ec235f50dc431fa50da6f1d20594 852a545358a7b776769c261cf8c804aed114a38d 2568d21822c313ae5ec0899a66251f5a01d553fa ad8e101a9c1506a68b60204686bb117faebb1f69 f5b6397f4f1a46e044abff861e74b68fabee6962 b7383710bfc1ef0d7af11bfd55a5f467fe5d243a f94db231e8a726aa864edc2c4e250a99687a2f34 19073f1669c53d8e135ce1f88d823c6a37ef4d09 f110276e12310ad5c6535da45325dac0e28c321c 3f7a10f18a63003326d635ab065d97e36fbe73aa 24df32da2259c7d07492c0a8a5a4272640dd3e34 320cd47687f518042cd8406fd84e0f0b5e9e5852 fdb57433f6a814d406e1e0ca52a60002d2913ee2 8f48e6b26032bf26b3e5503d2aac6cd61297bb30 5254d57074494338de273c6672a3e2377a541a83 5f4bfbca2ffb82c3eed88d949f36d7f5a9e3a29d 7bfe422a3bb965f48a9988a6a11efb89588d4f04 ad5edb9fd08fac797a4de81dc93d2d03c62fb91e 04890af73293b37f6bab65b5ac8c47496ed703ed 40171c8e54bb1f4522d3a5723e1d679b893a4e11 3f1cebca978dc88b8219a3694bd7ed129dc2cc03 adac1c5bb98b765f4251a5b31001495b977eea96 ced877230b2a23c18173ae2089a4f6967586ea1f e19c0d8569dab79359a3ea15d85a8ac4dfa6e847 6fb8dd416837a224c4ecfe7e396764baa83a4c00 a1dfaa6a19382427323b1733489e80158447a952 c444bdd28598696c35641a626228f624185b8b05 fcfc2c0d77dbebcfc62cdd93a9fc27bc65e17b7b a26d602fc64692b6e775c1a45e889dbc9cb6393d 17163317731572f31e6050807d49c5e0241c4f4c c3ea3d80ef70bac1a122d2abb0980439f8b8755f 56dd12d4b6354f7621459c3d97b06bf616e6df1e bdcbf007e439fe0ef6b64d94a620bd92ad57d57d 0630bd851729a62f65de72e4a199697285c9b9fb 8aaecc161c0a1d4188e7731e6166aca31bbddee6 b44e30f5c662651f6aea969ce266c03a4604b24e; do
+            gh api "repos/$GH_REPO/git/blobs/$part" -H 'Accept: application/vnd.github.raw+json' > part.bin
+            test "$(git hash-object part.bin)" = "$part"
+            cat part.bin >> SpeedyDL_Kurulum.exe
+          done
+          echo 'ew0KICAgICJ1cmwiOiAgImh0dHBzOi8vZ2l0aHViLmNvbS9ieS1zcGVlZHkvU3BlZWR5REwtc3VydW1sZXIvcmVsZWFzZXMvZG93bmxvYWQvdjIuMC41L1NwZWVkeURMX0t1cnVsdW0uZXhlIiwNCiAgICAic2hhMjU2IjogICI4OWRmNWY4ODI1YTllYWIwZmRkMjAyZWRjNzYwOTM5NWJiNWNjZjAxMmE4YWMzNDU2MTEzNDg1MmE0MDI4YjE2IiwNCiAgICAidmVyc2lvbiI6ICAiMi4wLjUiDQp9' | base64 -d > surum.json
+          echo '71c4380996c39428edbaf818170b22e635abee8de0f6774312ef9de021435884  surum.json' | sha256sum -c -
+          echo '89df5f8825a9eab0fdd202edc7609395bb5ccf012a8ac34561134852a4028b16  SpeedyDL_Kurulum.exe' | sha256sum -c -
+      - name: Publish and check the latest release
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = 'v2.0.0'
+          gh release create v2.0.5 SpeedyDL_Kurulum.exe surum.json --target main --latest --title 'SpeedyDL 2.0.5' --notes 'Yeni mor tema ve SpeedyDL logosu. MP4 ve MP3 için toplu indirme ve oynatma listeleri eklendi. Güncellemeleri Ayarlar üzerinden kontrol edebilirsiniz.'
+          gh api "repos/$GH_REPO/releases/latest" > latest.json
+          jq -e '.tag_name == "v2.0.5" and (.assets | length) == 2' latest.json
+          mkdir check
+          gh release download v2.0.5 --dir check
+          cmp check/SpeedyDL_Kurulum.exe SpeedyDL_Kurulum.exe
+          cmp check/surum.json surum.json
