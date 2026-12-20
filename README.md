@@ -1,21 +1,17 @@
 # SpeedyDL
 
-Hızlı indirme yöneticisi: dosyaları parçalara bölerek hızlı indirir, sitelerdeki videoları ve sesleri yakalar.
+Dilediğin siteden, dilediğin filmi ve müziği indir.
 
-## İndir
+**[Windows için SpeedyDL indir](https://github.com/by-speedy/SpeedyDL-surumler/releases/latest/download/SpeedyDL_Kurulum.exe)**
 
-**[Windows için SpeedyDL_Kurulum.exe indir](https://github.com/by-speedy/SpeedyDL-surumler/releases/latest/download/SpeedyDL_Kurulum.exe)**
+MP4 video ve MP3 ses • Tekli ve toplu indirme • Oynatma listeleri • Ücretsiz ve reklamsız
 
 ## Kurulum
 
-1. `SpeedyDL_Kurulum.exe` dosyasını aç.
-2. Windows "bilgisayarınızı korudu" derse **Ek bilgi**, ardından **Yine de çalıştır**'a bas.
-3. Adımları takip et. Son adımda tarayıcı uzantısını ekle.
+`SpeedyDL_Kurulum.exe` dosyasını aç ve kurulum adımlarını izle. Tarayıcıdan indirmeleri yakalamak için uzantıyı ekle.
 
 ## Güncellemeler
 
-SpeedyDL yeni sürümleri kendisi bulur ve sessizce güncellenir. Bir şey yapmana gerek yok.
+SpeedyDL her gün ilk açılışta yeni sürümü kontrol eder. Dilediğin zaman Ayarlar üzerinden de güncellemeleri kontrol edebilirsin.
 
----
-
-*Türkçe · English · العربية*
+Türkçe · English · العربية
