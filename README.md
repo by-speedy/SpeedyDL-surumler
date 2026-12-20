@@ -4,7 +4,7 @@ Hızlı indirme yöneticisi: dosyaları parçalara bölerek hızlı indirir, sit
 
 ## İndir
 
-👉 **[En son sürümü indir](https://github.com/by-speedy/SpeedyDL-surumler/releases/latest)**: sayfadaki **SpeedyDL_Kurulum.exe** dosyasına tıkla.
+**[Windows için SpeedyDL_Kurulum.exe indir](https://github.com/by-speedy/SpeedyDL-surumler/releases/latest/download/SpeedyDL_Kurulum.exe)**
 
 ## Kurulum
 
