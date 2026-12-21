@@ -1,0 +1,45 @@
+name: SpeedyDL 2.0.6
+on:
+  push:
+    branches: [publish-2.0.6]
+permissions:
+  contents: write
+concurrency: publish-2.0.6
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Verify Windows installer and update metadata
+        run: |
+          set -euo pipefail
+          for part in 3826a1b841136ee4a876c5016044167bcf857932 81a80e3074eacde168681343baa9b8f31967639d 1b03ff81a7199f9741b75fb1fee27579614a2761 d6e4a19a8b1b7f087d4e3ff0a92a7ae015fe19e1 3bc5365ee93b128499f6510a2f3eda0345bdcdb5 6692154ac76e0640b2af93b71e85e7fb4d446d9d 81b526eb87064a69bae750dcabadf82365a95744 13bbf59b308ebc592539c26a1c96d1526d4587d2 a4fe890991144c09505977f89aba59a98c9122c9 02df400e7d527eed08e982bd33025be6ceba413f 755208e44a6b8eaa4b638a8ec57cb2b317f86eec 1661e5394812a0e2e81783f6399b92617412bdfe cfa9ebe3326b047fc3940381f53afcde4ffd292b 3068aa4077c4d0bc10fa6aef263d1caa0501049b 0d03263a1b84835f856d3a42a35fcbaef6cfcd27 5cf1265ddef67a1330168a6d912d10cbaf4361a2 5d0801c8b3b01f14c710170531484c6786231249 b75668ad759797313926bdee4d4f2a3283a3fd42 5df9b74cdadf5c5988385c411292bf2fc2352e5c f9e7a26f9b109e5966fa9b532374b4416bacd41b aa9b77ece33cea164e2caf52a134d21243ae4a94 39462b7bb65e711285d651c602a55131f3d6e2d4 15514faebcec36bed41697b83c39e19f27c88b61 a30445a3901930f22636e034fa0a008e193e026d 04b1a17474289d197c68a9853f8413bcecc8318d 8d2c78bc818bef254a1d29fe12cef3c25870638f bc24b3e6c8add88c2d40b85925d696864b0d59f7 89cc9d5405be6258f999171f9db25de98e1317a4 03415fd0caf9656a7a76eefb32e1f7e5d4493991 95bcd7d97a3f0008e977c426c97bf66ccb772313 495c959a6eb8b518ee918d4256e5aea182c48e91 1a905921901b03335daf125132e1bc87d05c8703 564235db1766bd6098f6629542d834084b332132 7e164fc7ebee12500bb0ad80e4e1f9ee1da13d63 744d8026d43996aefbed27bef782086831eb75f7 cb7cac5667e1b502379dcab91546271e9d85fea8 44f7caf9d197f30c61a4f5ed19c5ebd02d566dcb; do
+            gh api "repos/$GH_REPO/git/blobs/$part" -H 'Accept: application/vnd.github.raw+json' > part.bin
+            test "$(git hash-object part.bin)" = "$part"
+            cat part.bin >> SpeedyDL_Kurulum.exe
+          done
+          echo 'ew0KICAgICJ1cmwiOiAgImh0dHBzOi8vZ2l0aHViLmNvbS9ieS1zcGVlZHkvU3BlZWR5REwtc3VydW1sZXIvcmVsZWFzZXMvZG93bmxvYWQvdjIuMC42L1NwZWVkeURMX0t1cnVsdW0uZXhlIiwNCiAgICAic2hhMjU2IjogICJkNjc3NzAyMTY5ZmJkYzRkMWU2YmY3NTk2OTQxZjYzODhhZTE2ODhlZWYyZDY0NTgyNWI0ZWJlZmZlNDFhN2QyIiwNCiAgICAidmVyc2lvbiI6ICAiMi4wLjYiDQp9' | base64 -d > surum.json
+          echo '9141ae8a288a922a09ca3df4e8e27974d116803d825b48de48543c6227ecba37  surum.json' | sha256sum -c -
+          echo 'd677702169fbdc4d1e6bf7596941f6388ae1688eef2d645825b4ebeffe41a7d2  SpeedyDL_Kurulum.exe' | sha256sum -c -
+      - name: Publish and check the latest release
+        run: |
+          set -euo pipefail
+          test "$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)" = 'v2.0.5'
+          gh release create v2.0.6 SpeedyDL_Kurulum.exe surum.json --target main --latest --title 'SpeedyDL 2.0.6' --notes 'Akıllı Hız modu, sıralı indirme ve tüm liste için tek seçimle kalite ayarı eklendi. Tarayıcıdan gelen indirme onayı ayrı pencerede açılır. Tekli video bağlantıları, arşiv indirmeleri ve oynatma listesi değişiklikleri için düzeltmeler yapıldı.'
+          for retry in {1..12}; do
+            gh api "repos/$GH_REPO/releases/latest" > latest.json
+            if jq -e ' .tag_name == "v2.0.6" ' latest.json; then break; fi
+            sleep 5
+          done
+          jq -e '.tag_name == "v2.0.6" and (.assets | length) == 2' latest.json
+          mkdir check
+          gh release download v2.0.6 --dir check
+          cmp check/SpeedyDL_Kurulum.exe SpeedyDL_Kurulum.exe
+          cmp check/surum.json surum.json
+
+          jq -e ' .assets[] | select(.name == "SpeedyDL_Kurulum.exe") | .size == 169386843 and .digest == "sha256:d677702169fbdc4d1e6bf7596941f6388ae1688eef2d645825b4ebeffe41a7d2" and .browser_download_url == "https://github.com/by-speedy/SpeedyDL-surumler/releases/download/v2.0.6/SpeedyDL_Kurulum.exe" ' latest.json
+          curl -fsSL --retry 3 "https://github.com/by-speedy/SpeedyDL-surumler/releases/latest/download/SpeedyDL_Kurulum.exe" -o public.exe
+          cmp public.exe SpeedyDL_Kurulum.exe
